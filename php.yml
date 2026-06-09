@@ -1,0 +1,22 @@
+---
+- hosts: webserver
+  become: yes
+
+  tasks:
+
+    - name: Install PHP packages
+      dnf:
+        name:
+          - php
+          - php-mysqlnd
+          - php-gd
+          - php-curl
+          - php-xml
+          - php-mbstring
+          - php-zip
+        state: present
+
+    - name: Restart Apache
+      service:
+        name: httpd
+        state: restarted

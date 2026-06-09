@@ -1,0 +1,37 @@
+---
+- hosts: webserver
+  become: yes
+
+  tasks:
+
+    - name: Download WordPress
+      get_url:
+        url: https://wordpress.org/latest.tar.gz
+        dest: /tmp/latest.tar.gz
+
+    - name: Extract WordPress
+      unarchive:
+        src: /tmp/latest.tar.gz
+        dest: /tmp/
+        remote_src: yes
+
+    - name: Copy WordPress files
+      shell: cp -r /tmp/wordpress/* /var/www/example.com/public_html/
+
+    - name: Set ownership
+      file:
+        path: /var/www/example.com/public_html
+        owner: apache
+        group: apache
+        recurse: yes
+
+    - name: Set permissions
+      file:
+        path: /var/www/example.com/public_html
+        mode: '0755'
+        recurse: yes
+
+    - name: Restart Apache
+      service:
+        name: httpd
+        state: restarted

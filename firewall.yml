@@ -1,0 +1,39 @@
+---
+- hosts: webserver
+  become: yes
+
+  tasks:
+
+    - name: Install firewalld
+      dnf:
+        name: firewalld
+        state: present
+
+    - name: Start and enable firewalld
+      service:
+        name: firewalld
+        state: started
+        enabled: yes
+
+    - name: Allow HTTP
+      firewalld:
+        service: http
+        permanent: yes
+        state: enabled
+        immediate: yes
+
+    - name: Allow HTTPS
+      firewalld:
+        service: https
+        permanent: yes
+        state: enabled
+        immediate: yes
+
+    - name: Allow DNS
+      firewalld:
+        service: dns
+        permanent: yes
+        state: enabled
+        immediate: yes  
+
+

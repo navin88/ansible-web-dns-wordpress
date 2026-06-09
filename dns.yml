@@ -1,0 +1,57 @@
+---
+- hosts: webserver
+  become: yes
+
+  tasks:
+
+    - name: Install BIND
+      dnf:
+        name:
+          - bind
+          - bind-utils
+        state: present
+
+    - name: Start and enable named
+      service:
+        name: named
+        state: started
+        enabled: yes
+
+    - name: Configure named.conf
+      copy:
+        dest: /etc/named.conf
+        content: |
+          options {
+              listen-on port 53 { any; };
+               allow-query { any; };
+              directory "/var/named";
+              recursion yes;
+          };
+
+          zone "example.com" IN {
+              type master;
+              file "example.com.zone";
+          };
+
+    - name: Create zone file
+      copy:
+        dest: /var/named/example.com.zone
+        owner: named
+        group: named
+        mode: '0644'
+        content: |
+          $TTL 86400
+          @ IN SOA server.example.com. root.example.com. (
+          2026060901
+          3600
+          1800
+          604800
+          86400 )
+
+          @ IN NS server.example.com.
+          @ IN A 127.0.0.1
+          www IN A 127.0.0.1
+    - name: Restart DNS
+      service:
+        name: named
+        state: restarted

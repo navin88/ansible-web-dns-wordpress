@@ -1,0 +1,16 @@
+---
+- hosts: webserver
+  become: yes
+
+  tasks:
+
+    - name: Install MariaDB Server
+      dnf:
+        name: mariadb-server
+        state: present
+
+    - name: Start and Enable MariaDB
+      service:
+        name: mariadb
+        state: started
+        enabled: yes

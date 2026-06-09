@@ -1,0 +1,42 @@
+---
+- hosts: webserver
+  become: yes
+
+  tasks:
+
+    - name: Create website directory
+      file:
+        path: /var/www/example.com/public_html
+        state: directory
+        owner: apache
+        group: apache
+        mode: '0755'
+
+    - name: Create test index page
+      copy:
+        dest: /var/www/example.com/public_html/index.html
+        content: |
+          <html>
+          <body>
+          <h1>Welcome to My Ansible Web Server</h1>
+          </body>
+          </html>
+    - name: Create Virtual Host configuration
+      copy:
+        dest: /etc/httpd/conf.d/example.com.conf
+        content: |
+          <VirtualHost *:80>
+              ServerName example.com
+              ServerAlias www.example.com
+              DocumentRoot /var/www/example.com/public_html
+
+              <Directory /var/www/example.com/public_html>
+                  AllowOverride All
+                  Require all granted
+              </Directory>
+          </VirtualHost>
+
+    - name: Restart Apache
+      service:
+        name: httpd
+        state: restarted
